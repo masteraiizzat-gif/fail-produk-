@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0a2463">
+    <title>Sistem Produk PSD — Pak Su Den</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        try { document.documentElement.dataset.theme = localStorage.getItem('psdproduk_theme') || 'light'; } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="toast-wrap" class="toast-wrap" role="status" aria-live="polite"></div>
+
+<!-- ================= TOPBAR ================= -->
+<header class="topbar">
+    <div class="topbar-inner">
+        <div class="brand">
+            <div class="logo-chip"><img id="logo-psd" src="logo-psd.jpg" alt="Logo PSD"></div>
+            <div class="brand-copy">
+                <span class="kicker">Sistem Produk PSD</span>
+                <h1 id="brand-name">Pusat Rawatan Pak Su Den</h1>
+                <p>Stok · Jualan · Closing Harian · Upah Penjual</p>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <div class="sync-pill" id="sync-pill" title="Status database">
+                <span class="sync-dot"></span><span id="sync-text">Memuatkan...</span>
+            </div>
+            <button type="button" class="icon-btn" id="btn-sync" title="Sync sekarang" aria-label="Sync sekarang" data-icon="sync"></button>
+            <button type="button" class="icon-btn" id="btn-lock" title="Kunci mod pengurus" aria-label="Kunci mod pengurus" data-icon="lock" hidden></button>
+            <button type="button" class="icon-btn" id="btn-theme" title="Tukar tema" aria-label="Tukar tema terang / gelap" data-icon="moon"></button>
+            <button type="button" class="btn btn-primary top-new" id="btn-new-sale"><span data-icon="plus"></span> Jualan Baru</button>
+        </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Navigasi utama">
+        <button type="button" class="tab active" data-view="dashboard"><span data-icon="gauge"></span><span>Dashboard</span></button>
+        <button type="button" class="tab" data-view="jualan"><span data-icon="cart"></span><span>Jualan</span></button>
+        <button type="button" class="tab" data-view="stok"><span data-icon="box"></span><span>Stok</span></button>
+        <button type="button" class="tab" data-view="closing"><span data-icon="check"></span><span>Closing</span></button>
+        <button type="button" class="tab" data-view="penjual"><span data-icon="users"></span><span>Penjual &amp; Upah</span></button>
+        <button type="button" class="tab" data-view="laporan"><span data-icon="chart"></span><span>Laporan</span></button>
+        <button type="button" class="tab" data-view="produk"><span data-icon="tag"></span><span>Produk</span> <span class="count" id="tab-produk-count">0</span></button>
+        <button type="button" class="tab" data-view="tetapan"><span data-icon="sliders"></span><span>Tetapan</span></button>
+    </nav>
+</header>
+
+<button type="button" class="fab" id="fab-new-sale" aria-label="Jualan baru" data-icon="plus"></button>
+
+<main class="container">
+    <div class="net-banner" id="net-banner" hidden></div>
+
+    <!-- ===================== DASHBOARD ===================== -->
+    <section class="view active" data-panel="dashboard">
+        <div class="page-head">
+            <div>
+                <span class="kicker" id="head-date">-</span>
+                <h2 id="greeting">Dashboard</h2>
+                <p class="muted">Ringkasan jualan, stok dan prestasi penjual</p>
+            </div>
+            <div class="today-strip">
+                <div><small>Jualan hari ini</small><b id="t-jualan">RM 0.00</b></div>
+                <div><small>Keuntungan kedai</small><b id="t-kedai">RM 0.00</b></div>
+                <div><small>Upah penjual</small><b id="t-upah">RM 0.00</b></div>
+                <div><small>Unit terjual</small><b id="t-unit">0</b></div>
+            </div>
+        </div>
+        <div id="onboarding"></div>
+        <div class="toolbar">
+            <div class="chips" id="dash-period"></div>
+            <div class="range" id="dash-range" hidden>
+                <input type="date" id="dash-from" aria-label="Dari tarikh"> <span>hingga</span> <input type="date" id="dash-to" aria-label="Hingga tarikh">
+            </div>
+        </div>
+        <div class="stats" id="dash-stats"></div>
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-head"><h3>Jualan Harian</h3><span class="legend"><i class="sw sw-a"></i>Kedai <i class="sw sw-b"></i>Upah</span></div>
+                <div id="dash-chart" class="chart"></div>
+            </div>
+            <div class="card">
+                <div class="card-head"><h3>Siapa Jual Berapa</h3><button type="button" class="link" data-goto="penjual">Lihat semua</button></div>
+                <div id="dash-penjual"></div>
+            </div>
+        </div>
+        <div class="grid-3">
+            <div class="card"><div class="card-head"><h3>Produk Terlaris</h3></div><div id="dash-top"></div></div>
+            <div class="card"><div class="card-head"><h3>Ikut Kategori</h3></div><div id="dash-kat"></div></div>
+            <div class="card"><div class="card-head"><h3>Ikut Kaedah Bayaran</h3></div><div id="dash-bayar"></div></div>
+        </div>
+        <div class="card">
+            <div class="card-head"><h3>Amaran Stok</h3><button type="button" class="link" data-goto="stok">Buka Stok</button></div>
+            <div id="dash-alert"></div>
+        </div>
+    </section>
+
+    <!-- ===================== JUALAN ===================== -->
+    <section class="view" data-panel="jualan">
+        <div class="page-head">
+            <div><span class="kicker">Rekod</span><h2>Jualan</h2><p class="muted">Setiap jualan direkod dengan penjual, kaedah bayaran, keuntungan kedai dan upah.</p></div>
+            <div class="head-actions">
+                <button type="button" class="btn" id="j-export"><span data-icon="download"></span> CSV</button>
+                <button type="button" class="btn btn-primary" data-action="new-sale"><span data-icon="plus"></span> Jualan Baru</button>
+            </div>
+        </div>
+        <div class="filters">
+            <label>Dari <input type="date" id="j-from"></label>
+            <label>Hingga <input type="date" id="j-to"></label>
+            <label>Penjual <select id="j-penjual"></select></label>
+            <label>Kaedah <select id="j-kaedah"></select></label>
+            <label class="grow">Cari <input type="search" id="j-cari" placeholder="Produk, no. resit, pelanggan..."></label>
+        </div>
+        <div class="summary-line" id="j-summary"></div>
+        <div class="card flush"><div class="table-wrap" id="j-table"></div></div>
+    </section>
+
+    <!-- ===================== STOK ===================== -->
+    <section class="view" data-panel="stok">
+        <div class="page-head">
+            <div><span class="kicker">Inventori</span><h2>Stok</h2><p class="muted">Stok semasa dikira dari stok awal + masuk − jualan − keluar.</p></div>
+            <div class="head-actions">
+                <button type="button" class="btn" data-action="stok-awal"><span data-icon="flag"></span> Stok Awal</button>
+                <button type="button" class="btn btn-success" data-action="stok-masuk"><span data-icon="plus"></span> Stok Masuk</button>
+                <button type="button" class="btn btn-danger" data-action="stok-keluar"><span data-icon="minus"></span> Stok Keluar</button>
+            </div>
+        </div>
+        <div class="stats" id="s-stats"></div>
+        <div class="filters">
+            <label class="grow">Cari <input type="search" id="s-cari" placeholder="Nama produk..."></label>
+            <label>Kategori <select id="s-kat"></select></label>
+            <label>Status <select id="s-status">
+                <option value="">Semua</option><option>OK</option><option>PERLU ORDER</option><option>HABIS</option><option>NEGATIF</option>
+            </select></label>
+            <button type="button" class="btn" id="s-export"><span data-icon="download"></span> CSV</button>
+        </div>
+        <div class="card flush"><div class="table-wrap" id="s-table"></div></div>
+
+        <h3 class="section-title">Sejarah Pergerakan Stok</h3>
+        <div class="filters">
+            <label>Dari <input type="date" id="m-from"></label>
+            <label>Hingga <input type="date" id="m-to"></label>
+            <label>Jenis <select id="m-jenis"></select></label>
+            <label class="grow">Cari <input type="search" id="m-cari" placeholder="Produk, pembekal, catatan..."></label>
+        </div>
+        <div class="card flush"><div class="table-wrap" id="m-table"></div></div>
+    </section>
+
+    <!-- ===================== CLOSING ===================== -->
+    <section class="view" data-panel="closing">
+        <div class="page-head">
+            <div><span class="kicker">Tutup Kedai</span><h2>Closing Harian</h2><p class="muted">Kira stok &amp; tunai, bandingkan dengan sistem, kemudian tekan Selesai Closing.</p></div>
+            <div class="head-actions">
+                <label class="date-big">Tarikh <input type="date" id="c-date"></label>
+                <span class="badge" id="c-status">-</span>
+            </div>
+        </div>
+        <div class="stats" id="c-stats"></div>
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-head"><h3>Kutipan Ikut Kaedah Bayaran</h3></div>
+                <div id="c-bayar"></div>
+            </div>
+            <div class="card">
+                <div class="card-head"><h3>Siapa Jual Hari Ini</h3></div>
+                <div id="c-penjual"></div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-head"><h3>1. Semakan Tunai &amp; QR</h3></div>
+            <div class="form-grid" id="c-cash">
+                <label>Duit float pagi (RM)<input type="number" step="0.01" min="0" inputmode="decimal" id="c-float"></label>
+                <label>Belanja dari laci (RM)<input type="number" step="0.01" min="0" inputmode="decimal" id="c-belanja"></label>
+                <label class="span-2">Butiran belanja<input type="text" id="c-butiran" placeholder="cth. beli plastik RM5"></label>
+                <label>Tunai dikira semasa tutup (RM)<input type="number" step="0.01" min="0" inputmode="decimal" id="c-tunai"></label>
+                <label>QR + Pindahan diterima ikut apl bank (RM)<input type="number" step="0.01" min="0" inputmode="decimal" id="c-qr"></label>
+            </div>
+            <div class="cash-result" id="c-cash-result"></div>
+        </div>
+        <div class="card flush">
+            <div class="card-head pad"><h3>2. Kiraan Stok Fizikal</h3>
+                <div class="chips small" id="c-filter">
+                    <button type="button" class="chip active" data-f="semua">Semua produk</button>
+                    <button type="button" class="chip" data-f="gerak">Ada pergerakan hari ini</button>
+                    <button type="button" class="chip" data-f="beza">Ada beza</button>
+                </div>
+            </div>
+            <div class="table-wrap" id="c-table"></div>
+        </div>
+        <div class="card">
+            <div class="card-head"><h3>3. Sahkan</h3></div>
+            <div class="form-grid">
+                <label>Ditutup oleh<select id="c-oleh"></select></label>
+                <label class="span-3">Catatan<input type="text" id="c-catatan" placeholder="Pilihan"></label>
+            </div>
+            <div class="actions-row">
+                <button type="button" class="btn" id="c-print"><span data-icon="print"></span> Cetak / PDF</button>
+                <button type="button" class="btn" id="c-draft"><span data-icon="save"></span> Simpan Draf</button>
+                <button type="button" class="btn btn-primary" id="c-finish"><span data-icon="check"></span> Selesai Closing</button>
+            </div>
+        </div>
+        <h3 class="section-title">Sejarah Closing</h3>
+        <div class="card flush"><div class="table-wrap" id="c-history"></div></div>
+    </section>
+
+    <!-- ===================== PENJUAL ===================== -->
+    <section class="view" data-panel="penjual">
+        <div class="page-head">
+            <div><span class="kicker">Prestasi</span><h2>Penjual &amp; Upah</h2><p class="muted">Siapa jual, berapa unit, berapa jumlah, dan upah yang perlu dibayar.</p></div>
+            <div class="head-actions">
+                <label>Dari <input type="date" id="p-from"></label>
+                <label>Hingga <input type="date" id="p-to"></label>
+            </div>
+        </div>
+        <div class="chips" id="p-period"></div>
+        <div class="card flush"><div class="table-wrap" id="p-table"></div></div>
+        <div id="p-recipient"></div>
+        <div id="p-detail"></div>
+    </section>
+
+    <!-- ===================== LAPORAN ===================== -->
+    <section class="view" data-panel="laporan">
+        <div class="page-head">
+            <div><span class="kicker">Analisis</span><h2>Laporan</h2><p class="muted">Untuk tempoh pilihan. Semua jadual boleh dimuat turun sebagai CSV (buka dalam Excel / Google Sheets).</p></div>
+            <div class="head-actions">
+                <label>Dari <input type="date" id="l-from"></label>
+                <label>Hingga <input type="date" id="l-to"></label>
+                <button type="button" class="btn" id="l-print"><span data-icon="print"></span> Cetak / PDF</button>
+            </div>
+        </div>
+        <div class="chips" id="l-period"></div>
+        <div class="stats" id="l-stats"></div>
+        <div id="l-body"></div>
+    </section>
+
+    <!-- ===================== PRODUK ===================== -->
+    <section class="view" data-panel="produk">
+        <div class="page-head">
+            <div><span class="kicker">Katalog</span><h2>Senarai Produk</h2><p class="muted">Harga Jual = Tolak Kedai (keuntungan kedai) + Upah. Perubahan harga tidak mengubah jualan lama.</p></div>
+            <div class="head-actions">
+                <button type="button" class="btn" id="pr-export"><span data-icon="download"></span> CSV</button>
+                <button type="button" class="btn btn-primary" data-action="new-produk"><span data-icon="plus"></span> Tambah Produk</button>
+            </div>
+        </div>
+        <div class="filters">
+            <label class="grow">Cari <input type="search" id="pr-cari" placeholder="Nama produk..."></label>
+            <label>Kategori <select id="pr-kat"></select></label>
+            <label>Status <select id="pr-aktif"><option value="">Semua</option><option value="1" selected>Aktif</option><option value="0">Tidak aktif</option></select></label>
+        </div>
+        <div class="card flush"><div class="table-wrap" id="pr-table"></div></div>
+    </section>
+
+    <!-- ===================== TETAPAN ===================== -->
+    <section class="view" data-panel="tetapan">
+        <div class="page-head">
+            <div><span class="kicker">Konfigurasi</span><h2>Tetapan</h2><p class="muted">Senarai penjual, kaedah bayaran, kategori, database dan PIN pengurus.</p></div>
+        </div>
+        <div id="t-body"></div>
+    </section>
+</main>
+
+<footer class="foot">Sistem Produk PSD · <span id="foot-version"></span> · Data disimpan dalam browser ini<span id="foot-cloud"></span></footer>
+
+<!-- Modal -->
+<div class="modal-back" id="modal-back" hidden>
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-head"><h3 id="modal-title">-</h3><button type="button" class="icon-btn" id="modal-close" aria-label="Tutup" data-icon="x"></button></div>
+        <div class="modal-body" id="modal-body"></div>
+        <div class="modal-foot" id="modal-foot"></div>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
