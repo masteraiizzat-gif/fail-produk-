@@ -19,6 +19,8 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIST = os.path.join(HERE, 'dist')
+# URL Web App Apps Script kedai: peranti baru yang membuka dist/index.html terus bersambung.
+API_URL = 'https://script.google.com/macros/s/AKfycbwNa51-7XGn3zSfJsfl9NQVGcv0GDmjUcqs2dc9zgo_0HZ391hKu7BsdlIh7zxAg-gk/exec'
 
 
 def read(name, mode='r'):
@@ -30,6 +32,8 @@ def single_file():
     page = read('index.html')
     css = read('style.css')
     js = read('app.js')
+    assert "const DEFAULT_API = '';" in js
+    js = js.replace("const DEFAULT_API = '';", 'const DEFAULT_API = %r;' % API_URL)
     logo = 'data:image/jpeg;base64,' + base64.b64encode(read('logo-psd.jpg', 'rb')).decode()
     page = page.replace('<link rel="stylesheet" href="style.css">', '<style>\n' + css + '\n</style>')
     page = page.replace('<script src="app.js"></script>', '<script>\n' + js.replace('</script', '<\\/script') + '\n</script>')

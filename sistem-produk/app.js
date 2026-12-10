@@ -7,6 +7,8 @@
 'use strict';
 
 const APP_VERSION = '1.0';
+// URL database lalai untuk peranti baru (diisi oleh build.py). Kosong = mod tempatan.
+const DEFAULT_API = '';
 const DB_KEY = 'psdproduk_db_v1';
 const TABLES = ['produk', 'jualan', 'stok', 'closing', 'tetapan'];
 const PIN_SESSION_MS = 10 * 60 * 1000;
@@ -150,7 +152,7 @@ function paintIcons(root = document) { $$('[data-icon]', root).forEach(el => { i
 let S = null; // keadaan aplikasi
 
 function emptyState() {
-    return { tables: { produk: [], jualan: [], stok: [], closing: [], tetapan: [] }, pending: [], apiUrl: '',
+    return { tables: { produk: [], jualan: [], stok: [], closing: [], tetapan: [] }, pending: [], apiUrl: DEFAULT_API,
         lastSync: '', cloudHasPin: false, localPinHash: '', onboardHidden: false, lastPenjual: '' };
 }
 
